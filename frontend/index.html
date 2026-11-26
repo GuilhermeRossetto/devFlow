@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevFlow — Gestão de Projetos e Produtividade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>DevFlow</h1>
+      <p class="subtitulo">Gestão de Projetos, Orçamento e Foco</p>
+    </div>
+    <button type="button" id="btnTema" class="btn btn-secundario">Ativar Escuro</button>
+  </header>
+
+  <main class="container">
+    <!-- Alerta de Orçamento (>= 80%) -->
+    <div id="alertaOrcamento" class="alerta-orcamento" role="alert">
+      Atenção: o orçamento alocado atingiu ou ultrapassou 80% do limite global!
+    </div>
+
+    <!-- Resumo Financeiro -->
+    <section class="painel-resumo" aria-label="Resumo de Orçamento">
+      <div class="card-resumo">
+        <span>Limite Global</span>
+        <strong id="limiteGlobalTexto">R$ 5.000,00</strong>
+      </div>
+      <div class="card-resumo">
+        <span>Total Alocado</span>
+        <strong id="totalAlocadoTexto">R$ 0,00</strong>
+      </div>
+      <div class="card-resumo">
+        <span>Saldo Disponível</span>
+        <strong id="saldoDisponivelTexto">R$ 5.000,00</strong>
+      </div>
+    </section>
+
+    <!-- Feedback de Mensagens -->
+    <div id="mensagemFeedback" class="feedback" aria-live="polite"></div>
+
+    <div class="grid-principal">
+      <!-- Formulário Único (Criar / Editar) -->
+      <section class="card" aria-label="Cadastro e Edição de Projeto">
+        <h2 id="tituloFormulario">Novo Projeto</h2>
+
+        <form id="formProjeto" novalidate>
+          <input type="hidden" id="projetoId" value="" />
+
+          <div class="campo">
+            <label for="codigo">Código do Projeto *</label>
+            <input type="text" id="codigo" name="codigo" maxlength="20" placeholder="Ex.: PRJ-001" required />
+          </div>
+
+          <div class="campo">
+            <label for="titulo">Título *</label>
+            <input type="text" id="titulo" name="titulo" maxlength="100" placeholder="Ex.: Portal de Tarefas" required />
+          </div>
+
+          <div class="campo">
+            <label for="descricao">Descrição (máx. 140 caracteres) *</label>
+            <textarea id="descricao" name="descricao" rows="3" placeholder="Descreva o escopo do projeto..." required></textarea>
+            <div class="linha-auxiliar">
+              <span id="contadorDescricao">140 caracteres restantes</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="orcamento">Orçamento (R$) *</label>
+            <input type="number" id="orcamento" name="orcamento" step="0.01" min="0.01" placeholder="Ex.: 1200.00" required />
+          </div>
+
+          <div class="campo">
+            <label for="chaveAcesso">Chave de Acesso *</label>
+            <div class="campo-senha">
+              <input type="password" id="chaveAcesso" name="chave_acesso" maxlength="50" placeholder="Digite a chave de acesso" required />
+              <button type="button" id="btnRevelarChave" class="btn-icone" title="Segure para visualizar">
+                👁️
+              </button>
+            </div>
+            <div class="barra-forca-container">
+              <div id="barraForca" class="barra-forca"></div>
+            </div>
+            <small id="textoForca" class="texto-forca">Força: —</small>
+          </div>
+
+          <div class="acoes-formulario">
+            <button type="submit" id="btnSalvar" class="btn btn-primario" disabled>Salvar Projeto</button>
+            <button type="button" id="btnCancelarEdicao" class="btn btn-secundario oculto">Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Painel de Produtividade: Pomodoro + Ciclos -->
+      <section class="card" aria-label="Cronômetro Pomodoro e Ciclos">
+        <h2>Foco Pomodoro</h2>
+
+        <div class="pomodoro-config">
+          <button type="button" class="btn btn-chip modo-foco" data-minutos="25">25 min</button>
+          <button type="button" class="btn btn-chip modo-foco" data-minutos="5">5 min</button>
+          <button type="button" class="btn btn-chip modo-foco" data-minutos="1">1 min (teste)</button>
+        </div>
+
+        <div id="visorPomodoro" class="visor-pomodoro">25:00</div>
+        <p id="statusPomodoro" class="status-pomodoro">Pronto para iniciar</p>
+
+        <div class="pomodoro-controles">
+          <button type="button" id="btnIniciarPomodoro" class="btn btn-primario">Iniciar</button>
+          <button type="button" id="btnPausarPomodoro" class="btn btn-secundario">Pausar</button>
+          <button type="button" id="btnReiniciarPomodoro" class="btn btn-secundario">Reiniciar</button>
+        </div>
+
+        <hr class="divisor" />
+
+        <div class="ciclos-box">
+          <div>
+            <span>Ciclos / Ações Concluídos na Sessão</span>
+            <strong id="contadorCiclos">0</strong>
+          </div>
+          <button type="button" id="btnRegistrarAcao" class="btn btn-secundario">+ Registrar Ação</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card tabela-secao" aria-label="Lista de Projetos">
+      <h2>Projetos Cadastrados</h2>
+      <div class="tabela-responsiva">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Título</th>
+              <th>Descrição</th>
+              <th>Orçamento</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabelaProjetos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
